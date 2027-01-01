@@ -15,6 +15,7 @@ Use little-endian Linux, Bash, sha256sum, Python 3.12, Icarus 12, Verilator 5.03
 ~~~bash
 python3 -m pip install numpy==2.6.0 opencv-python-headless==5.1.0.95
 bash replay/run.sh        # Packed AXI reads, skew, faults and VGA comparison
+# Independent DDR proof and scoreboard: see dv/ddr/README.md
 bash dv/check.sh          # Independent scalar oracle, protocol tests and SAT
 bash run.sh               # M2 proof, Verilator regression and xc7 mapping
 bash stereo-m1/run.sh     # Serial RTL, reference and OpenCV comparison
