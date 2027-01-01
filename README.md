@@ -1,6 +1,6 @@
 # stereo-vision-rtl
 
-Streaming integer disparity for indoor mobile robot perception. **Start with the four-lane core in [stereo.sv](stereo.sv)** and replay synchronized grayscale frames. The 5×5 SAD search covers disparities 0–15. Supported matches are not calibrated depth or evidence that a path is clear.
+Streaming integer disparity for indoor mobile robot perception. The [DDR replay adapter](replay/README.md) feeds synchronized grayscale frames to the [four-lane core](stereo.sv). The 5×5 SAD search covers disparities 0–15. Supported matches are not calibrated depth or evidence that a path is clear.
 
 ## First review
 
@@ -14,6 +14,7 @@ Use little-endian Linux, Bash, sha256sum, Python 3.12, Icarus 12, Verilator 5.03
 
 ~~~bash
 python3 -m pip install numpy==2.6.0 opencv-python-headless==5.1.0.95
+bash replay/run.sh        # Packed AXI reads, skew, faults and VGA comparison
 bash dv/check.sh          # Independent scalar oracle, protocol tests and SAT
 bash run.sh               # M2 proof, Verilator regression and xc7 mapping
 bash stereo-m1/run.sh     # Serial RTL, reference and OpenCV comparison
@@ -28,12 +29,12 @@ For a shorter run use `bash run.sh proof`, `bash run.sh sim` or `bash run.sh map
 | 2 | 2,481 | 2,298 | 2 / 0 | 27,822 | −18,064 / −18,065 |
 | 4 | 4,006 | 2,696 | 2 / 0 | 2 | +285,635 / +285,635 |
 
-Only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane configuration and proved local transitions with abstract RAM reads. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
+In the original M2 test only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane configuration and proved local transitions with abstract RAM reads. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
 
 ## Next milestones
 
 1. Run `vivado -mode batch -source vivado.tcl -tclargs 4` for provisional xc7z007sclg400-1. Repeat for 2. Archive timing and utilization summaries after checking route completion. No bitstream or verified clock yet.
 2. Prove end-to-end ordering, line history and winner equivalence, then progress under fair stalls. Add UVM reset and skew coverage. Current formal checks leave these obligations open.
-3. Integrate ARM DDR replay. Compare captured frames byte-for-byte and measure sustained queue occupancy. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
+3. Connect the simulated reader to PS control registers and the DDR interconnect. Check cache synchronization, output capture and sustained queue occupancy on hardware. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
 
 Local tags `m1`, `m2`, `m2-dv` distinguish the serial baseline, streaming implementation and independent verification snapshot.
