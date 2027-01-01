@@ -1,0 +1,87 @@
+PASS 65535 nonempty minimum masks at comparator chain
+PASS 65536 ordered intensity pairs and 6376 constructed sums
+SAT proof finished - no model found: SUCCESS!
+SAT proof finished - no model found: SUCCESS!
+SAT proof finished - no model found: SUCCESS!
+PASS 8 malformed markers, reset in 5 states + blocked output
+PASS lanes=2 W=40 paced=0 outputs=8000 cycles=45580 finite_batch_fps@100MHz=43878.9 peak_replay=-1 internal=1 stalled=4418 forced_SOF=20 forced_EOL=200 skewCycles=694,319 dXstall=32/32
+PASS 8 malformed markers, reset in 5 states + blocked output
+PASS lanes=4 W=40 paced=0 outputs=8000 cycles=35414 finite_batch_fps@100MHz=56474.8 peak_replay=-1 internal=1 stalled=4305 forced_SOF=20 forced_EOL=200 skewCycles=748,323 dXstall=32/32
+PASS lanes=2 W=640 paced=0 outputs=614400 cycles=6862618 finite_batch_fps@100MHz=29.1434 peak_replay=-1 internal=1 stalled=307601 forced_SOF=2 forced_EOL=960 skewCycles=2687,1278 dXstall=32/32
+frame 1 end=3351397 slack_cycles=-18064
+frame 2 end=6684731 slack_cycles=-18065
+PASS lanes=2 W=640 paced=1 outputs=614400 cycles=6684731 finite_batch_fps@100MHz=29.9189 peak_replay=27822 internal=1 stalled=110406 forced_SOF=2 forced_EOL=960 skewCycles=8205,0 dXstall=32/32
+PASS lanes=4 W=640 paced=0 outputs=614400 cycles=4500027 finite_batch_fps@100MHz=44.4442 peak_replay=-1 internal=1 stalled=309619 forced_SOF=2 forced_EOL=960 skewCycles=3149,1287 dXstall=32/32
+frame 1 end=3047698 slack_cycles=285635
+frame 2 end=6381031 slack_cycles=285635
+PASS lanes=4 W=640 paced=1 outputs=614400 cycles=6381031 finite_batch_fps@100MHz=31.3429 peak_replay=2 internal=1 stalled=162284 forced_SOF=2 forced_EOL=960 skewCycles=1629610,0 dXstall=32/32
+5. Printing statistics.
+
+=== stereo ===
+
+   Number of wires:               1850
+   Number of wire bits:          12261
+   Number of public wires:         236
+   Number of public wire bits:    5740
+   Number of ports:                 19
+   Number of port bits:             60
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               5225
+     $scopeinfo                     54
+     BUFG                            1
+     CARRY4                        345
+     FDRE                         2278
+     FDSE                           20
+     INV                            29
+     LUT2                          648
+     LUT3                          662
+     LUT4                           73
+     LUT5                          837
+     LUT6                          261
+     MUXF7                          13
+     MUXF8                           2
+     RAMB36E1                        2
+
+   Estimated number of LCs:       1833
+
+Warnings: 15 unique messages, 18 total
+End of script. Logfile hash: 78a2b39aa6, CPU: user 17.86s system 0.35s, MEM: 143.48 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 19% 22x opt_clean (3 sec), 14% 19x read_verilog (2 sec), ...
+
+=== stereo ===
+
+   Number of wires:               2688
+   Number of wire bits:          20480
+   Number of public wires:         418
+   Number of public wire bits:    9148
+   Number of ports:                 19
+   Number of port bits:             60
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               7530
+     $scopeinfo                    108
+     BUFG                            1
+     CARRY4                        674
+     FDRE                         2676
+     FDSE                           20
+     INV                            27
+     LUT1                            4
+     LUT2                         1238
+     LUT3                         1305
+     LUT4                          126
+     LUT5                          859
+     LUT6                          474
+     MUXF7                          13
+     MUXF8                           3
+     RAMB36E1                        2
+
+   Estimated number of LCs:       2764
+
+Warnings: 15 unique messages, 18 total
+End of script. Logfile hash: 0fe86978b9, CPU: user 28.16s system 0.33s, MEM: 162.04 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 20% 22x opt_clean (6 sec), 16% 25x opt_expr (5 sec), ...
