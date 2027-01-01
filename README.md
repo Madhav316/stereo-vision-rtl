@@ -15,6 +15,8 @@ Use little-endian Linux, Bash, sha256sum, Python 3.12, Icarus 12, Verilator 5.03
 ~~~bash
 python3 -m pip install numpy==2.6.0 opencv-python-headless==5.1.0.95
 bash dv/check.sh          # Independent scalar oracle, protocol tests and SAT
+python3 -m pip install z3-solver==4.13.4.0
+bash dv/refine.sh         # VGA refinement for both lane counts
 bash run.sh               # M2 proof, Verilator regression and xc7 mapping
 bash stereo-m1/run.sh     # Serial RTL, reference and OpenCV comparison
 ~~~
@@ -28,12 +30,12 @@ For a shorter run use `bash run.sh proof`, `bash run.sh sim` or `bash run.sh map
 | 2 | 2,481 | 2,298 | 2 / 0 | 27,822 | −18,064 / −18,065 |
 | 4 | 4,006 | 2,696 | 2 / 0 | 2 | +285,635 / +285,635 |
 
-Only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane count. SAT covers VGA ordering, group winners and 32×8 RAM updates. [Python UVM replay](dv/README.md) passed reset and skew checks on both configurations. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
+Only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane count. VGA refinement checks cover column history, all 16 scores, FINAL output and a progress rank. [Python UVM replay](dv/README.md) passed reset and skew checks on both configurations. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
 
 ## Next milestones
 
 1. Run `vivado -mode batch -source vivado.tcl -tclargs 4` for provisional xc7z007sclg400-1. Repeat for 2. Archive timing and utilization summaries after checking route completion. No bitstream or verified clock yet.
-2. Connect VGA RAM history to every lane score in one proof and model-check fair progress.
+2. Review the [VGA composition](dv/README.md) and mechanize the remaining stream-level induction and fairness argument.
 3. Integrate ARM DDR replay. Compare captured frames byte-for-byte and measure sustained queue occupancy. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
 
 Local tags `m1`, `m2`, `m2-dv` distinguish the serial baseline, streaming implementation and independent verification snapshot.
