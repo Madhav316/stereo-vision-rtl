@@ -19,3 +19,4 @@ for n in 2 4; do
  yosys -p "read_verilog -formal -sv instrumented.sv; chparam -set LANES $n stereo; hierarchy -top stereo; expose stereo/check_all; proc; flatten; opt; memory; opt; sat -seq 2 -prove-skip 1 -verify -prove check_all 1" > step$n.log
  grep SUCCESS step$n.log
 done
+bash ../frame.sh
