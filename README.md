@@ -14,6 +14,7 @@ Use little-endian Linux, Bash, sha256sum, Python 3.12, Icarus 12, Verilator 5.03
 
 ~~~bash
 python3 -m pip install numpy==2.6.0 opencv-python-headless==5.1.0.95
+bash host/run.sh          # [host registers] frame retirement, stalls and recovery
 bash replay/run.sh        # Packed AXI reads, skew, faults and VGA comparison
 # Independent DDR proof and scoreboard: see dv/ddr/README.md
 bash dv/check.sh          # Independent scalar oracle, protocol tests and SAT
@@ -36,6 +37,6 @@ In the original M2 test only four lanes met both simulated 640×480 at 30 FPS de
 
 1. Run `vivado -mode batch -source vivado.tcl -tclargs 4` for provisional xc7z007sclg400-1. Repeat for 2. Archive timing and utilization summaries after checking route completion. No bitstream or verified clock yet.
 2. Prove end-to-end ordering, line history and winner equivalence, then progress under fair stalls. Add UVM reset and skew coverage. Current formal checks leave these obligations open.
-3. Connect the simulated reader to PS control registers and the DDR interconnect. Check cache synchronization, output capture and sustained queue occupancy on hardware. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
+3. Bridge the [tested frame registers](host/README.md) to the PS and add DDR output capture. Check cache synchronization, output capture and sustained queue occupancy on hardware. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
 
 Local tags `m1`, `m2`, `m2-dv` distinguish the serial baseline, streaming implementation and independent verification snapshot.
