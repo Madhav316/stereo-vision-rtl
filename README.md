@@ -28,12 +28,12 @@ For a shorter run use `bash run.sh proof`, `bash run.sh sim` or `bash run.sh map
 | 2 | 2,481 | 2,298 | 2 / 0 | 27,822 | −18,064 / −18,065 |
 | 4 | 4,006 | 2,696 | 2 / 0 | 2 | +285,635 / +285,635 |
 
-Only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane configuration and proved local transitions with abstract RAM reads. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
+Only four lanes met both simulated 640×480 at 30 FPS deadlines under the [specified stalls and 100 MHz assumption](MATRIX.md). Mapping is pre-route. The baseline checked 2,473,600 outputs. Independent DV checked 5,920 per lane count. SAT covers VGA ordering, group winners and 32×8 RAM updates. [Python UVM replay](dv/README.md) passed reset and skew checks on both configurations. Exhaustive byte differences, witnesses for each SAD total and minimum-mask tests do not cover all images.
 
 ## Next milestones
 
 1. Run `vivado -mode batch -source vivado.tcl -tclargs 4` for provisional xc7z007sclg400-1. Repeat for 2. Archive timing and utilization summaries after checking route completion. No bitstream or verified clock yet.
-2. Prove end-to-end ordering, line history and winner equivalence, then progress under fair stalls. Add UVM reset and skew coverage. Current formal checks leave these obligations open.
+2. Connect VGA RAM history to every lane score in one proof and model-check fair progress.
 3. Integrate ARM DDR replay. Compare captured frames byte-for-byte and measure sustained queue occupancy. Physical board, dual camera input, calibration, obstacle decisions and safety validation remain open.
 
 Local tags `m1`, `m2`, `m2-dv` distinguish the serial baseline, streaming implementation and independent verification snapshot.

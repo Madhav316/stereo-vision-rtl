@@ -36,6 +36,22 @@ For progress, a pending beat eventually retires under fairness. Empty slots even
 
 Independent oracle.py/tb.sv exercise 37×8, 16 shifts, maximum contrast, flat, periodic and random frames under skew and stalls. Each lane configuration saw 4480 borders, 1224 unique minima, 72 eight-way and 144 sixteen-way ties including 72 maximum costs. Baseline 40×10 covers all disparity × stalled bins, eight malformed markers and six reset contexts. VGA replays shift 7 and random under random and paced flow. These sample integration and scheduling beyond the local proofs.
 
+### Frame proof for issue #2
+
+Run `bash dv/check.sh` for the suite or `bash dv/frame.sh` for the new obligations. Logs in dv/out/ end in the lane count. Each two-sample SAT query takes an arbitrary pre-state and checks one transition. Observers are appended in scratch files. No initial RAM values are assumed.
+
+**Order.** In frame.inc, p and q count completed pairs and installed outputs modulo F. Outside drain, q=max(0,p−D), warm=max(0,D−p). In drain p=0, warm=0 and F−D≤q<F. Reset establishes the invariant. The step proves preservation, phase transitions, wrap, installation iff (finish ∧ p≥D) or (drain ∧ space), and FINAL iff supported on installation. Every supported installation has (x,y)=(a+2,b+2). These statements hold for VGA with arbitrary backpressure and skew. The separate step proof links markers to those counters.
+
+Let Aᵢ count accepted inputs, B atomic takes, E installations and R retirements since reset. Summing the proven slot and pending recurrences gives Aᵢ−B=fullᵢ and E−R=valid, including simultaneous retirement and replacement. Each slot retains its head until take. Thus take k pairs accept k on both streams. Each good take starts one load, each completed sequence increments p once, and no later take intervenes. Each installation advances q once, blocked beats hold, and retirement preserves installation order. This gives no loss or duplication in a continuing legal epoch. These identities are manual consequences of the transition proofs. Abort discards the suffix. A marker error consumes the offending pair and prevents further work until reset.
+
+**History.** history.inc checks a constant arbitrary column c on 32×8 with real RAM, plus all taps. At take old′=mem[x]. At load only c=x can change and its new low-first sequence is (pair,old₀,old₁,old₂). Induct on visits to c. After k writes this frame, entry j equals pair(c,k−1−j) for j<min(k,4). After loading column x, byte j of tap h equals channel(x−j,y−h) when h≤y, j≤x and within tap depth. The shift recurrence supplies the induction step. Reset invalidates the history logically while data registers persist. The parameter-general composition is manual. No size lifting by SAT is claimed.
+
+**Winner.** winner.inc cuts exactly L lane SAD wires to unconstrained 13-bit values shared by reference and RTL. In group zero the reference takes its first candidate unconditionally. Later groups require best.d<prev. Each strict improvement chooses a lower score, retaining the earlier index on equality. SAT proves next best or the registered FINAL word and cost for every such group. The premise follows by induction since a completed group g has winner index <(g+1)L and the next prev is (g+1)L. This includes ties across groups. It does not connect the cut wires to pixels.
+
+**Reachability.** prefix.sh checks no pending token at samples 2…12 after reset at sample 1. Later resets are allowed. A separate existential query drives reset, left only, right only, then neither. The negated witness must fail at sample 4, demonstrating an aligned SOF take. The intentional FAIL in cover logs is required by `-falsify`. The bounded check alone says nothing after sample 12. Simulation witnesses drain, supported pixels and ties.
+
+**Python UVM replay.** Install `python3 -m pip install pyuvm==4.0.1 cocotb==2.0.1` in the active environment with Icarus and make. Run `bash dv/uvm.sh` from the root. The subscriber checks oracle data, framing, input order, earliest possible presentation and stall stability. It flushes on synchronous reset while a supported token is blocked. Opposite SOF skews straddle reset. A periodic sink pattern missed the aggregate coverage target, so the adjusted test forces a stall on the first unseen winner of each disparity. Coverage counts presentations across both epochs including the aborted one. Both runs passed with 5,920 retirements after restart and 20 quiet clocks. They reuse the same 37×8 images. No SystemVerilog UVM simulation is claimed.
+
 ## 5. Completeness
 
 |Property|Formal statement|Method|Status|
@@ -50,11 +66,16 @@ Independent oracle.py/tb.sv exercise 37×8, 16 shifts, maximum contrast, flat, p
 |Hold|active stalled ⇒ next valid and identical token|formal induction|proved after reset|
 |Output|valid′=emit ∨ blocked, emitted markers match internal q, nonfinal emit gives border|formal step|proved outside reset|
 |Groups|load ⇒ base′=0, issue ⇒ base′=(base+L) mod 16 and prev′=base|formal step|proved outside reset|
+|Order|p,q advance once per finish, installation respectively, supported coordinates align|SAT induction + count argument|VGA both L, arbitrary stalls, legal epochs|
+|History|column recurrence and row shifts|formal step + manual induction|32×8 both L, VGA history composition open|
+|Winner|strict minimum with earlier ties, packed result|formal step + prefix argument|VGA both L, symbolic scores|
+|Reset prefix|no pending result at samples 2…12|bounded proof|both L, skew cover reached at 4|
+|Restart|output sequence restarts at q=0|sampled pyuvm|each L passed 32/32 disparity × ready and 3/3 signed skew bins|
 |Frame|accepted outputs equal ordered F-token spec including markers, costs and drain|sampled + manual derivation|5920 independent per L, 8000 small and 614400 per VGA schedule per L in baseline, zero observed mismatches|
 |Liveness|fair correct frame ⇒ eventually F retirements|abstract argument + sampled RTL|no unbounded RTL temporal proof|
 |Deadline|retire by next replay frame start|sampled|two lanes fail by 18064 and 18065 clocks, four pass by 285635 each|
 
-Open proof work: strengthen induction with ghost accepted/emitted counts, symbolic column and row history, and a prefix minimum invariant. Prove output reference equivalence and fairness progress with a decreasing rank. A proposed 4096-clock reset BMC at 20×5 could check short traces, with nothing implied beyond 4096. It was not run. No bounded proof claimed. The independent simulation watchdog is 100000 cycles, not a proof depth. No assumption reachability proof for all combinations. Valid frames witness joint satisfiability. Fault and malformed scenarios are excluded by correct-frame assumptions and tested separately. Invalid data, partial-abort output semantics beyond client discard, identity mismatch, missing streams, timeout, X propagation and unsupported parameters have no broader guarantee. No mapped equivalence, hardware, BRAM collision model validation, Vivado place/route, physical timing or robot safety verification. Yosys mapping warnings remain for review.
+Open work includes machine composition of VGA history, SAD and output data and temporal fairness checking. DDR adapters are outside this DUT. The independent simulation watchdog is 100000 cycles, not a proof depth. No assumption reachability proof for all combinations. Valid frames witness joint satisfiability. Fault and malformed scenarios are excluded by correct-frame assumptions and tested separately. Invalid data, partial-abort output semantics beyond client discard, identity mismatch, missing streams, timeout, X propagation and unsupported parameters have no broader guarantee. No mapped equivalence, hardware, BRAM collision model validation, Vivado place/route, physical timing or robot safety verification. Yosys mapping warnings remain for review.
 
 ## 6. Human review
 
